@@ -1,0 +1,6 @@
+{
+  "name": "Wallet",
+  "description": "Offline-first native Android device authentication wallet with interactive 3D metallic cards, local persistence, and modular future BLE/FIDO2 ports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

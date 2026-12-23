@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wallet_obsidian">#FF09090B</color>
+    <color name="wallet_graphite">#FF121316</color>
+    <color name="wallet_icon_bg">#FF070B14</color>
+</resources>

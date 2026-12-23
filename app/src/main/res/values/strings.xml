@@ -1,0 +1,219 @@
+<resources>
+    <string name="app_name">Wallet</string>
+    <string name="version_display">0.5.0 (Build 5)</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Devices</string>
+    <string name="nav_add">Add</string>
+    <string name="nav_security">Security</string>
+    <string name="nav_history">History</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_reorder">Reorder devices</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_clear_text">Clear text</string>
+    <string name="cd_move_up">Move up</string>
+    <string name="cd_move_down">Move down</string>
+    <string name="cd_bt_pairing">Bluetooth Classic HID pairing</string>
+
+    <!-- Common -->
+    <string name="action_rename">Rename</string>
+    <string name="action_customize">Customize</string>
+    <string name="action_change_icon">Icon</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_details">Info</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_try_again">Try Again</string>
+    <string name="action_close">Close</string>
+    <string name="action_delete">Remove</string>
+    <string name="action_done">Done</string>
+
+    <!-- Home -->
+    <string name="home_empty_title">No devices</string>
+    <string name="home_empty_subtitle">Add a device to get started.</string>
+    <string name="home_empty_cta">Add Device</string>
+    <string name="home_error_title">Unable to load devices</string>
+    <string name="home_reorder_title">Reorder</string>
+
+    <!-- Device Details -->
+    <string name="details_title">Device</string>
+    <string name="details_authenticate">Authenticate</string>
+    <string name="details_connection_status">Connection</string>
+    <string name="details_pairing_status">Pairing</string>
+    <string name="details_security_status">Security</string>
+    <string name="details_auth_availability">Authentication</string>
+    <string name="details_last_activity">Last updated</string>
+    <string name="details_missing_title">Device not found</string>
+    <string name="details_missing_body">This device may have been removed.</string>
+    <string name="details_back_home">Back to Wallet</string>
+    <string name="details_remove_confirm_title">Remove \"%1$s\"?</string>
+    <string name="details_remove_confirm_body">Past history entries will be kept.</string>
+    <string name="details_specs_title">Device Info</string>
+
+    <!-- Authentication Flow (Stage 2 Real-Product States) -->
+    <string name="auth_title">Authenticate</string>
+    <string name="auth_select_device_title">Select a device</string>
+    <string name="auth_select_device_body">Choose a saved device to continue.</string>
+    <string name="auth_initiating_title">Preparing request</string>
+    <string name="auth_initiating_body">Checking local device availability…</string>
+    <string name="auth_waiting_title">Waiting for request</string>
+    <string name="auth_waiting_body">Keep your device nearby to begin verification.</string>
+    <string name="auth_authorize_title">Authorize sign-in</string>
+    <string name="auth_authorize_body">Confirm you want to authenticate with this device.</string>
+    <string name="auth_approve">Approve</string>
+    <string name="auth_biometric_title">Biometric confirmation</string>
+    <string name="auth_biometric_body">Confirm your identity using Android\'s native biometric prompt to continue.</string>
+    <string name="auth_success_title">Authenticated</string>
+    <string name="auth_success_body">Your device accepted the authorization.</string>
+    <string name="auth_failed_title">Authentication failed</string>
+    <string name="auth_cancelled_title">Cancelled</string>
+    <string name="auth_cancelled_body">The request was cancelled before completion.</string>
+    <string name="auth_unavailable_title">Connection unavailable</string>
+    <string name="auth_unavailable_body">Live authentication transport is not connected.</string>
+    <string name="auth_not_paired_title">Device not paired</string>
+    <string name="auth_not_paired_body">Pair this device before authenticating. You can test Bluetooth HID compatibility from Security.</string>
+
+    <!-- Customize Device -->
+    <string name="customize_title_add">New Device</string>
+    <string name="customize_title_edit">Customize</string>
+    <string name="customize_name_label">Name</string>
+    <string name="customize_name_placeholder">Laptop, Gaming PC, Phone…</string>
+    <string name="customize_category_label">Category</string>
+    <string name="customize_icon_label">Icon</string>
+    <string name="customize_emoji_label">Emoji</string>
+    <string name="customize_use_icon">Use icon</string>
+    <string name="customize_error_empty">Enter a device name.</string>
+    <string name="customize_error_too_long">Maximum %1$d characters.</string>
+    <string name="customize_error_invalid">Unsupported characters removed.</string>
+
+    <!-- Pairing (Windows-only Bluetooth Classic HID) -->
+    <string name="pairing_title">Add Device</string>
+    <string name="pairing_subtitle">Connect your Windows laptop or PC over Bluetooth.</string>
+    <string name="pairing_option_existing_tab">Existing device</string>
+    <string name="pairing_option_new_tab">Pair new</string>
+    <string name="pairing_existing_hint">Select your paired Windows laptop or desktop. Saved devices stay listed even when disconnected.</string>
+    <string name="pairing_new_hint">Keep Bluetooth Settings open on your Windows PC so your phone can discover it.</string>
+    <string name="pairing_classic_hid_note">Works with Windows PCs only. Ordinary Bluetooth pairing alone does not confirm the keyboard connection is active.</string>
+    <string name="pairing_discover_start">Scan nearby devices</string>
+    <string name="pairing_discover_stop">Stop scan</string>
+    <string name="pairing_discover_empty">No Windows PCs found yet. Keep Bluetooth Settings open on your laptop or pair from Android Bluetooth Settings.</string>
+    <string name="pairing_bonded_empty">No compatible paired Windows PCs found. Switch to \"Pair new\" or pair from Android Bluetooth Settings.</string>
+    <string name="pairing_action_pair">Pair</string>
+    <string name="pairing_action_connect">Connect</string>
+    <string name="pairing_action_reconnect">Reconnect</string>
+    <string name="pairing_action_verify_hid">Connect</string>
+    <string name="pairing_action_wait_windows">Connect from laptop</string>
+    <string name="pairing_status_connected">Connected</string>
+    <string name="pairing_see_diagnostics_hint">See History → Diagnostics for details.</string>
+    <string name="pairing_repair_tip_windows">Your existing Bluetooth pairing was kept intact to protect Microsoft Phone Link. Do not unpair your laptop unless you approve re-linking Phone Link calls and notifications afterward.</string>
+    <string name="pairing_non_pc_label">This device isn\'t supported</string>
+    <string name="pairing_step_pair">Pair</string>
+    <string name="pairing_step_hid">Connect</string>
+    <string name="pairing_step_customize">Customize</string>
+    <string name="pairing_hid_verified_banner">Connected · %1$s</string>
+
+    <!-- Security -->
+    <string name="security_title">Security</string>
+    <string name="security_devices_label">Saved devices</string>
+    <string name="security_paired_label">Paired devices</string>
+    <string name="security_auth_label">BLE transport</string>
+    <string name="security_auth_value">Unavailable</string>
+    <string name="security_biometric_label">Action biometrics</string>
+    <string name="security_biometric_value">Unavailable</string>
+    <string name="security_key_label">Keystore tier</string>
+    <string name="security_key_value">Unavailable</string>
+    <string name="security_provisioned_keys_label">Device keys</string>
+    <string name="security_storage_label">Storage</string>
+    <string name="security_storage_value">On-device only</string>
+    <string name="security_hid_probe_link">Bluetooth HID Hardware Probe</string>
+    <string name="security_hid_probe_subtitle">Test keyboard compatibility safely (no credentials)</string>
+    <string name="security_history_link">Activity History</string>
+    <string name="security_settings_link">Settings</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_devices">Devices</string>
+    <string name="history_filter_pairing">Pairing</string>
+    <string name="history_filter_auth">Auth</string>
+    <string name="history_empty_title">No activity</string>
+    <string name="history_empty_body">Events appear here as you manage devices.</string>
+    <string name="history_filter_empty">No matching events.</string>
+    <string name="history_show_all">Show all</string>
+    <string name="history_clear">Clear</string>
+    <string name="history_clear_title">Clear history?</string>
+    <string name="history_clear_body">Removes activity entries only. Devices remain unchanged.</string>
+    <string name="history_activity_tab_label">Activity</string>
+    <string name="diagnostics_tab_label">Diagnostics</string>
+    <string name="diagnostics_privacy_note">Stored on-device only. PINs, passwords, keys, tokens, biometric data, and full MAC addresses are never recorded.</string>
+    <string name="diagnostics_export">Export</string>
+    <string name="diagnostics_copy">Copy</string>
+    <string name="diagnostics_clear_action">Clear diagnostics</string>
+    <string name="diagnostics_clear_title">Clear diagnostics?</string>
+    <string name="diagnostics_clear_body">Removes stored diagnostic events only. Devices and activity history remain unchanged.</string>
+    <string name="diagnostics_empty_title">No diagnostic events</string>
+    <string name="diagnostics_empty_body">Bluetooth, HID, biometric, and persistence issues appear here automatically.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_interaction">Motion</string>
+    <string name="settings_motion_label">Card tilt</string>
+    <string name="settings_motion_desc">Subtle depth using device orientation.</string>
+    <string name="settings_motion_system_off">Reduced motion is active in system settings.</string>
+    <string name="settings_motion_no_sensor">Orientation sensor unavailable.</string>
+    <string name="settings_sensitivity_label">Sensitivity</string>
+    <string name="settings_haptics_label">Haptics</string>
+    <string name="settings_security">Security</string>
+    <string name="settings_biometric_action_label">Require biometric authentication for sensitive actions</string>
+    <string name="settings_biometric_action_desc">Applies when adding, editing, removing, or using device cards. Opening Wallet and browsing cards stay unlocked. Disabling reduces protection if someone uses your unlocked phone.</string>
+    <string name="settings_biometric_disabled_warning">Biometric prompts are off. Anyone using your unlocked phone can add, edit, remove, or use device cards. Keystore encryption remains separate.</string>
+    <string name="settings_biometric_disable_title">Disable biometric prompts?</string>
+    <string name="settings_biometric_disable_body">Anyone using your already-unlocked phone will be able to add, edit, remove, or use device cards without a biometric prompt. Credential encryption remains separate.</string>
+    <string name="settings_biometric_disable_confirm">Disable</string>
+    <string name="settings_data_privacy">Data</string>
+    <string name="settings_clear_history_title">Clear history</string>
+    <string name="settings_clear_history_desc">Keeps all saved devices.</string>
+    <string name="settings_reset_demo_title">Reset all data</string>
+    <string name="settings_reset_demo_desc">Removes all devices and history. Keeps preferences.</string>
+    <string name="settings_reset_confirm_title">Reset all data?</string>
+    <string name="settings_reset_confirm_body">Deletes all devices and history entries. Appearance and motion preferences stay unchanged.</string>
+    <string name="settings_reset_confirm_button">Reset</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version_label">Version</string>
+
+    <!-- Widget -->
+    <string name="widget_description">Quick access to your primary device and Add Device.</string>
+    <string name="widget_empty_title">No devices</string>
+    <string name="widget_empty_action">Add Device</string>
+    <string name="widget_auth_action">Authenticate</string>
+    <string name="widget_add_action">Add</string>
+    <string name="widget_status_unpaired">Not paired</string>
+    <string name="widget_status_unavailable">Unavailable</string>
+
+    <!-- Milestone 1: Safe Bluetooth HID Hardware Probe -->
+    <string name="hid_probe_title">Bluetooth HID Probe</string>
+    <string name="hid_probe_safe_notice">Hardware compatibility test only. No Windows PIN, password, or credential is stored or entered in this build.</string>
+    <string name="hid_probe_hyperos_note">On Redmi/HyperOS, set Battery Saver to \"No restrictions\" for Wallet if Bluetooth drops in the background.</string>
+    <string name="hid_probe_permissions_action">Allow Bluetooth permissions</string>
+    <string name="hid_probe_start_action">Run HID Probe</string>
+    <string name="hid_probe_stop_action">Stop HID Service</string>
+    <string name="hid_probe_open_bt_settings">Open Bluetooth Settings</string>
+    <string name="hid_probe_refresh_hosts">Refresh bonded devices</string>
+    <string name="hid_probe_make_discoverable">Make phone discoverable</string>
+    <string name="hid_probe_connect">Connect</string>
+    <string name="hid_probe_disconnect">Disconnect</string>
+    <string name="hid_probe_test_input_title">Safe test input</string>
+    <string name="hid_probe_test_input_desc">Open Notepad on your laptop first, then test sending harmless text or single keys. Wallet cannot verify whether Windows unlocked.</string>
+    <string name="hid_probe_send_preset">Send \"wallet test\"</string>
+    <string name="hid_probe_send_custom">Send test text</string>
+    <string name="hid_probe_custom_placeholder">Harmless test text (max 32 chars)</string>
+    <string name="hid_probe_details_link">Test Bluetooth HID</string>
+</resources>
