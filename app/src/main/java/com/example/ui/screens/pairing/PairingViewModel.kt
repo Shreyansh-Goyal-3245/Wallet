@@ -260,9 +260,25 @@ class PairingViewModel(
     val address = lastAttemptAddress ?: return
     val name = lastAttemptName ?: "your laptop"
     val previousErrorCode = _uiState.value.errorCode
+    val currentSnapshot = hidPort.snapshot.value
+    val shouldResetProxy = previousErrorCode in FORCE_RESET_RETRY_CODES
+    diagnostics.record(
+      severity = DiagnosticSeverity.INFO,
+      component = "PairingViewModel",
+      operation = "retryVerification",
+      errorCode = "HID_RETRY_REQUESTED",
+      description =
+        "Retry requested (previousErrorCode=${previousErrorCode ?: "none"}, " +
+          "hidState=${currentSnapshot.state}, " +
+          "profileState=${currentSnapshot.actualProfileStateLabel ?: "unknown"}, " +
+          "resetRequested=$shouldResetProxy).",
+      connectionState = _uiState.value.stage.name,
+      previousState = _uiState.value.stage.name,
+      newState = _uiState.value.stage.name,
+      retrySafe = true,
+    )
     cancelTimeouts()
     connectDispatchedForAddress = null
-    val shouldResetProxy = previousErrorCode in FORCE_RESET_RETRY_CODES
     if (shouldResetProxy) {
       hidPort.releaseForRetry()
       if (retryCooldownMs > 0L) {

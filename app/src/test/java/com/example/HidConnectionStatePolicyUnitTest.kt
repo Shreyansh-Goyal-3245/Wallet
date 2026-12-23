@@ -4,7 +4,10 @@ import android.bluetooth.BluetoothProfile
 import com.example.hid.HidConnectDecision
 import com.example.hid.HidConnectionStatePolicy
 import com.example.hid.HidProfileConnectionState
+import com.example.hid.HidProbeState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HidConnectionStatePolicyUnitTest {
@@ -50,4 +53,91 @@ class HidConnectionStatePolicyUnitTest {
       HidConnectionStatePolicy.decide(HidProfileConnectionState.UNKNOWN),
     )
   }
+  @Test
+  fun `retry reset is blocked while a connection address is pending`() {
+    assertFalse(
+      HidConnectionStatePolicy.canReleaseForRetry(
+        pendingConnectAddress = "AA:BB:CC:00:00:01",
+        probeState = HidProbeState.READY_DISCONNECTED,
+        profileState = HidProfileConnectionState.DISCONNECTED,
+        connectedDevicePresent = false,
+      )
+    )
+  }
+
+  @Test
+  fun `retry reset is blocked for active probe states even without a pending address`() {
+    val activeStates =
+      listOf(
+        HidProbeState.WAITING_WINDOWS_CONNECTION,
+        HidProbeState.CONNECTING_HOST,
+        HidProbeState.CONNECTED,
+        HidProbeState.DISCONNECTING_HOST,
+      )
+    activeStates.forEach { state ->
+      assertFalse(
+        "Reset must be blocked for $state",
+        HidConnectionStatePolicy.canReleaseForRetry(
+          pendingConnectAddress = null,
+          probeState = state,
+          profileState = HidProfileConnectionState.DISCONNECTED,
+          connectedDevicePresent = false,
+        )
+      )
+    }
+  }
+
+  @Test
+  fun `retry reset is blocked when actual HID profile is active despite stale probe state`() {
+    val activeProfileStates =
+      listOf(
+        HidProfileConnectionState.CONNECTING,
+        HidProfileConnectionState.CONNECTED,
+        HidProfileConnectionState.DISCONNECTING,
+      )
+    activeProfileStates.forEach { profileState ->
+      assertFalse(
+        "Reset must be blocked for $profileState",
+        HidConnectionStatePolicy.canReleaseForRetry(
+          pendingConnectAddress = null,
+          probeState = HidProbeState.VERIFICATION_FAILED,
+          profileState = profileState,
+          connectedDevicePresent = false,
+        )
+      )
+    }
+  }
+
+  @Test
+  fun `retry reset is blocked while connected device reference remains active`() {
+    assertFalse(
+      HidConnectionStatePolicy.canReleaseForRetry(
+        pendingConnectAddress = null,
+        probeState = HidProbeState.VERIFICATION_FAILED,
+        profileState = HidProfileConnectionState.DISCONNECTED,
+        connectedDevicePresent = true,
+      )
+    )
+  }
+
+  @Test
+  fun `retry reset is allowed after failed or disconnected attempt has no active HID state`() {
+    assertTrue(
+      HidConnectionStatePolicy.canReleaseForRetry(
+        pendingConnectAddress = null,
+        probeState = HidProbeState.VERIFICATION_FAILED,
+        profileState = HidProfileConnectionState.DISCONNECTED,
+        connectedDevicePresent = false,
+      )
+    )
+    assertTrue(
+      HidConnectionStatePolicy.canReleaseForRetry(
+        pendingConnectAddress = null,
+        probeState = HidProbeState.READY_DISCONNECTED,
+        profileState = HidProfileConnectionState.DISCONNECTED,
+        connectedDevicePresent = false,
+      )
+    )
+  }
+
 }

@@ -85,6 +85,7 @@ class AndroidHidKeyboardManager(
   @Volatile private var lastConnectingAtMs: Long = 0L
   @Volatile private var lastPluggedDevicePresent: Boolean = false
   @Volatile private var cleanupInProgress: Boolean = false
+  @Volatile private var retryResetInProgress: Boolean = false
   @Volatile private var attemptGeneration: Long = 0L
   @Volatile private var pendingCloseProxy: BluetoothHidDevice? = null
 
@@ -261,7 +262,7 @@ class AndroidHidKeyboardManager(
 
     val gen: Long
     synchronized(stateLock) {
-      if (registrationInFlight || proxyRequested || serviceStartRequested) {
+      if (retryResetInProgress || registrationInFlight || proxyRequested || serviceStartRequested) {
         return
       }
       if (hidDevice != null && _snapshot.value.appRegistered) {
@@ -366,50 +367,99 @@ class AndroidHidKeyboardManager(
   }
 
   override fun releaseForRetry() {
-    cancelAllTimeouts()
     val previous = _snapshot.value.state
-    synchronized(stateLock) {
-      attemptGeneration += 1L
-      pendingConnectAddress = null
-      pendingConnectName = null
-      lastTimedOutAddress = null
-      lastConnectDispatchedAtMs = 0L
-      lastConnectingAtMs = 0L
-    }
-    releaseProxyInternal(deferCloseProxy = true)
-    stopForegroundNotificationOnly()
-    appendHistory("RESET: Released HID registration and proxy for clean retry")
-    _snapshot.update {
-      it.copy(
-        state = HidProbeState.IDLE,
-        previousState = previous,
-        detail = "Resetting Bluetooth connection for retry…",
-        proxyAcquired = false,
-        appRegistered = false,
-        registrationInFlight = false,
-        serviceRunning = false,
-        waitingForWindowsPull = false,
-        hasPluggedDevice = false,
-        targetHostAddress = null,
-        targetHostName = null,
-        connectedHostAddress = null,
-        connectedHostName = null,
-        lastAttemptStartedAtMs = null,
-        lastErrorCode = null,
-        lastEventSummary = "Released HID resources for retry.",
-        hidEventHistory = snapshotHistory(),
+    val resetAllowed =
+      synchronized(stateLock) {
+        val current = _snapshot.value
+        val actualProfileState =
+          HidConnectionStatePolicy.fromLabel(current.actualProfileStateLabel)
+        val allowed =
+          !retryResetInProgress &&
+            !cleanupInProgress &&
+            HidConnectionStatePolicy.canReleaseForRetry(
+              pendingConnectAddress = pendingConnectAddress,
+              probeState = current.state,
+              profileState = actualProfileState,
+              connectedDevicePresent = connectedDevice != null,
+            )
+        if (allowed) {
+          // Reserve the lifecycle while cleanup runs so a concurrent connect cannot start.
+          retryResetInProgress = true
+          attemptGeneration += 1L
+          lastTimedOutAddress = null
+          lastConnectDispatchedAtMs = 0L
+          lastConnectingAtMs = 0L
+        }
+        allowed
+      }
+
+    if (!resetAllowed) {
+      val current = _snapshot.value
+      val pending = synchronized(stateLock) { pendingConnectAddress != null }
+      val message = "Kept HID registration and proxy because a connection is still pending or active."
+      appendHistory(
+        "RESET_SKIPPED: $message (state=${current.state}, profile=${current.actualProfileStateLabel ?: "unknown"}, pending=$pending)"
       )
+      _snapshot.update {
+        it.copy(
+          lastEventSummary = message,
+          lastCheckedAtMs = System.currentTimeMillis(),
+          hidEventHistory = snapshotHistory(),
+        )
+      }
+      logDiagnostic(
+        severity = DiagnosticSeverity.WARNING,
+        operation = "releaseForRetry",
+        errorCode = "HID_RETRY_RESET_BLOCKED",
+        description =
+          "$message Current state=${current.state}, profile=${current.actualProfileStateLabel ?: "unknown"}, pending=$pending.",
+        connectionState = current.state.name,
+        previousState = current.previousState?.name,
+        newState = current.state.name,
+        retrySafe = true,
+      )
+      return
     }
-    logDiagnostic(
-      severity = DiagnosticSeverity.INFO,
-      operation = "releaseForRetry",
-      errorCode = "HID_RETRY_RESET",
-      description = "Released previous HID registration and scheduled deferred proxy close before retry.",
-      connectionState = HidProbeState.IDLE.name,
-      previousState = previous.name,
-      newState = HidProbeState.IDLE.name,
-      retrySafe = true,
-    )
+
+    try {
+      cancelAllTimeouts()
+      releaseProxyInternal(deferCloseProxy = true)
+      stopForegroundNotificationOnly()
+      appendHistory("RESET: Released HID registration and proxy for clean retry")
+      _snapshot.update {
+        it.copy(
+          state = HidProbeState.IDLE,
+          previousState = previous,
+          detail = "Resetting Bluetooth connection for retry…",
+          proxyAcquired = false,
+          appRegistered = false,
+          registrationInFlight = false,
+          serviceRunning = false,
+          waitingForWindowsPull = false,
+          hasPluggedDevice = false,
+          targetHostAddress = null,
+          targetHostName = null,
+          connectedHostAddress = null,
+          connectedHostName = null,
+          lastAttemptStartedAtMs = null,
+          lastErrorCode = null,
+          lastEventSummary = "Released HID resources for retry.",
+          hidEventHistory = snapshotHistory(),
+        )
+      }
+      logDiagnostic(
+        severity = DiagnosticSeverity.INFO,
+        operation = "releaseForRetry",
+        errorCode = "HID_RETRY_RESET",
+        description = "Released stale HID registration and proxy after confirming no HID connection was pending or active.",
+        connectionState = HidProbeState.IDLE.name,
+        previousState = previous.name,
+        newState = HidProbeState.IDLE.name,
+        retrySafe = true,
+      )
+    } finally {
+      synchronized(stateLock) { retryResetInProgress = false }
+    }
   }
 
   override fun cancelPendingVerification() {
@@ -1225,7 +1275,7 @@ class AndroidHidKeyboardManager(
                     "elapsedSinceConnectingMs=${elapsedSinceConnecting ?: -1}, " +
                     "btState=$btStateLabel, bond=$bondStateLabel, plugged=$lastPluggedDevicePresent, " +
                     "phoneLinkProfiles=$phoneLinkSummary, bondPreserved=true). " +
-                    "Existing bond was preserved; Windows may not recognize the newly registered HID service on this cached bond without user-approved re-pairing.",
+                    "Existing bond was preserved. This callback alone cannot identify which endpoint terminated the HID link; absence of a cached HID UUID does not prove re-pairing is required.",
                 connectionState = HidProbeState.VERIFICATION_FAILED.name,
                 previousState = previousProbeState.name,
                 newState = HidProbeState.VERIFICATION_FAILED.name,
@@ -1519,6 +1569,17 @@ class AndroidHidKeyboardManager(
 
     val currentAttempt =
       synchronized(stateLock) {
+        if (retryResetInProgress) {
+          val resetMsg = "HID resources are being reset for retry. Wait before connecting."
+          logDiagnostic(
+            severity = DiagnosticSeverity.WARNING,
+            operation = "connectToBondedHost",
+            errorCode = "HID_RETRY_RESET_IN_PROGRESS",
+            description = resetMsg,
+            retrySafe = true,
+          )
+          return Result.failure(IllegalStateException(resetMsg))
+        }
         if (pendingConnectAddress == address) {
           return Result.success(Unit)
         }
@@ -1680,6 +1741,9 @@ class AndroidHidKeyboardManager(
     val startedAtMs = System.currentTimeMillis()
     val gen =
       synchronized(stateLock) {
+        if (retryResetInProgress) {
+          return Result.failure(IllegalStateException("HID resources are being reset for retry."))
+        }
         lastTimedOutAddress = null
         lastCallbackStateByAddress.remove(address)
         pendingConnectAddress = address
