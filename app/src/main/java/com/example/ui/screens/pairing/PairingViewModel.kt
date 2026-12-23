@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.hid.HidRetryResetResult
 
 data class VerifiedHidHost(
   val address: String,
@@ -277,10 +278,42 @@ class PairingViewModel(
       newState = _uiState.value.stage.name,
       retrySafe = true,
     )
+    if (shouldResetProxy) {
+      // Decide the reset BEFORE touching timeouts or dispatch state. A refused reset means the
+      // previous attempt is still live, so its timeout must keep running.
+      when (hidPort.releaseForRetry()) {
+        HidRetryResetResult.RESET_COMPLETED -> Unit
+        HidRetryResetResult.RESET_BLOCKED_ACTIVE_CONNECTION -> {
+          _uiState.update {
+            it.copy(
+              statusMessage = "Still connecting to your laptop. Please wait.",
+              canRetry = false,
+            )
+          }
+          return
+        }
+        HidRetryResetResult.RESET_ALREADY_IN_PROGRESS -> {
+          _uiState.update {
+            it.copy(
+              statusMessage = "Bluetooth is already resetting. Please wait a moment.",
+              canRetry = false,
+            )
+          }
+          return
+        }
+        HidRetryResetResult.RESET_FAILED -> {
+          enterFailure(
+            code = "HID_RETRY_RESET_FAILED",
+            message = "Could not reset the Bluetooth connection. Toggle Bluetooth off and on, then try again.",
+            retryable = true,
+          )
+          return
+        }
+      }
+    }
     cancelTimeouts()
     connectDispatchedForAddress = null
     if (shouldResetProxy) {
-      hidPort.releaseForRetry()
       if (retryCooldownMs > 0L) {
         _uiState.update {
           it.copy(

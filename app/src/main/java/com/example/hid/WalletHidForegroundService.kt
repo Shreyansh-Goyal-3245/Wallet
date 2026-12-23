@@ -366,10 +366,12 @@ class AndroidHidKeyboardManager(
     )
   }
 
-  override fun releaseForRetry() {
+  override fun releaseForRetry(): HidRetryResetResult {
     val previous = _snapshot.value.state
+    var inProgress = false
     val resetAllowed =
       synchronized(stateLock) {
+        inProgress = retryResetInProgress
         val current = _snapshot.value
         val actualProfileState =
           HidConnectionStatePolicy.fromLabel(current.actualProfileStateLabel)
@@ -393,6 +395,10 @@ class AndroidHidKeyboardManager(
         allowed
       }
 
+    if (inProgress) {
+      appendHistory("RESET_SKIPPED: another retry reset is already in progress")
+      return HidRetryResetResult.RESET_ALREADY_IN_PROGRESS
+    }
     if (!resetAllowed) {
       val current = _snapshot.value
       val pending = synchronized(stateLock) { pendingConnectAddress != null }
@@ -418,7 +424,7 @@ class AndroidHidKeyboardManager(
         newState = current.state.name,
         retrySafe = true,
       )
-      return
+      return HidRetryResetResult.RESET_BLOCKED_ACTIVE_CONNECTION
     }
 
     try {
@@ -457,9 +463,13 @@ class AndroidHidKeyboardManager(
         newState = HidProbeState.IDLE.name,
         retrySafe = true,
       )
+    } catch (err: Throwable) {
+      appendHistory("RESET_FAILED: ${err.javaClass.simpleName}")
+      return HidRetryResetResult.RESET_FAILED
     } finally {
       synchronized(stateLock) { retryResetInProgress = false }
     }
+    return HidRetryResetResult.RESET_COMPLETED
   }
 
   override fun cancelPendingVerification() {

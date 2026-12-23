@@ -141,9 +141,13 @@ interface HidKeyboardPort {
 
   fun stopProbe()
 
-  /** Cleanly unregisters and releases any stale HID proxy before a fresh retry attempt. */
-  fun releaseForRetry() {
+  /**
+   * Cleanly unregisters and releases any stale HID proxy before a fresh retry attempt.
+   * Returns [HidRetryResetResult.RESET_COMPLETED] only when resources were actually released.
+   */
+  fun releaseForRetry(): HidRetryResetResult {
     stopProbe()
+    return HidRetryResetResult.RESET_COMPLETED
   }
 
   fun startDiscovery(): Result<Unit> =
@@ -169,4 +173,12 @@ interface HidKeyboardPort {
   suspend fun sendHarmlessText(text: String): HidSendResult
 
   suspend fun sendSingleKey(key: HidSpecialKey): HidSendResult
+}
+
+/** Outcome of [HidKeyboardPort.releaseForRetry]. */
+enum class HidRetryResetResult {
+  RESET_COMPLETED,
+  RESET_BLOCKED_ACTIVE_CONNECTION,
+  RESET_ALREADY_IN_PROGRESS,
+  RESET_FAILED,
 }
