@@ -42,6 +42,47 @@ object HidConnectionStatePolicy {
       else -> HidProfileConnectionState.UNKNOWN
     }
 
+  fun fromLabel(label: String?): HidProfileConnectionState =
+    when (label) {
+      HidProfileConnectionState.CONNECTED.label -> HidProfileConnectionState.CONNECTED
+      HidProfileConnectionState.CONNECTING.label -> HidProfileConnectionState.CONNECTING
+      HidProfileConnectionState.DISCONNECTING.label -> HidProfileConnectionState.DISCONNECTING
+      HidProfileConnectionState.DISCONNECTED.label -> HidProfileConnectionState.DISCONNECTED
+      else -> HidProfileConnectionState.UNKNOWN
+    }
+
+  /**
+   * A retry may release the HID proxy only after the prior attempt has fully ended.
+   * The pending address is authoritative while connect()/Windows-pull is in flight; the
+   * snapshot/profile checks provide defence in depth for callback and state-update races.
+   */
+  fun canReleaseForRetry(
+    pendingConnectAddress: String?,
+    probeState: HidProbeState,
+    profileState: HidProfileConnectionState,
+    connectedDevicePresent: Boolean,
+  ): Boolean {
+    val activeProbeState =
+      probeState in
+        setOf(
+          HidProbeState.WAITING_WINDOWS_CONNECTION,
+          HidProbeState.CONNECTING_HOST,
+          HidProbeState.CONNECTED,
+          HidProbeState.DISCONNECTING_HOST,
+        )
+    val activeProfileState =
+      profileState in
+        setOf(
+          HidProfileConnectionState.CONNECTING,
+          HidProfileConnectionState.CONNECTED,
+          HidProfileConnectionState.DISCONNECTING,
+        )
+    return pendingConnectAddress == null &&
+      !connectedDevicePresent &&
+      !activeProbeState &&
+      !activeProfileState
+  }
+
   fun decide(actualState: HidProfileConnectionState): HidConnectDecision =
     when (actualState) {
       HidProfileConnectionState.CONNECTED -> HidConnectDecision.ACCEPT_EXISTING_CONNECTION

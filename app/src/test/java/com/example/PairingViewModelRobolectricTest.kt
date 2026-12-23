@@ -1024,8 +1024,11 @@ private class PairingFakeHidPort(initial: HidProbeSnapshot) : HidKeyboardPort {
 
   override fun stopProbe() = Unit
 
-  override fun releaseForRetry() {
+  var nextResetResult = com.example.hid.HidRetryResetResult.RESET_COMPLETED
+
+  override fun releaseForRetry(): com.example.hid.HidRetryResetResult {
     releaseForRetryCalls++
+    return nextResetResult
   }
 
   override fun cancelPendingVerification() {
